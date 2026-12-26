@@ -1,0 +1,10 @@
+.env
+.git
+node_modules
+dist
+src
+test
+postman
+seed
+README.md
+npm-debug.log

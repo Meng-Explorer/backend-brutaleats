@@ -1,3 +1,5 @@
+const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
 export async function request(url, options = {}) {
   const token = sessionStorage.getItem('brutaleats-token');
   const headers = new Headers(options.headers || {});
@@ -5,7 +7,8 @@ export async function request(url, options = {}) {
   if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const response = await fetch(url, {
+  const target = apiBaseUrl && url.startsWith('/') ? `${apiBaseUrl}${url}` : url;
+  const response = await fetch(target, {
     ...options,
     headers,
   });
