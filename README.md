@@ -4,7 +4,7 @@
 
 1. Install the libraries: `npm install`
 2. Copy `.env.example` to `.env`
-3. Start MongoDB (Part 1, step 5 on the assignment page)
+3. Start MongoDB with `docker compose up -d`
 4. Add sample data: `npm run seed`
 5. Start the server: `npm run dev`
 6. Open http://localhost:3000/api/health

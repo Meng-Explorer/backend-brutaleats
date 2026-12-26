@@ -1,0 +1,12 @@
+services:
+  db:
+    image: mongo:8
+    container_name: brutaleats-mongo
+    ports: ["27017:27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: brutaleatdb
+      MONGO_INITDB_ROOT_PASSWORD: Me@123456
+      MONGO_INITDB_DATABASE: brutaleats
+    volumes: ["db_storage:/data/db"]
+volumes:
+  db_storage:

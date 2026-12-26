@@ -1,15 +1,27 @@
-// TODO: write the schema and model for Restaurant.
-// See Part 2 (Data models) on the assignment page.
+import mongoose from 'mongoose';
 
-import mongoose from "mongoose";
-const restaurant = new mongoose.Schema({
-  _id: { type: mongoose.Schema.Types.ObjectId },
-  name: { type: String, trim: true, minlength: 2, required: [true, 'Name is requied'] },
-  category: { type: String, enum: ["khmer", "chnese", "fast-food", "drink"], requied: [true, 'Category is required']},
-  address: {type: String, required: true},
-  phone: {type: String},
-  rating: {type: Number},
-  isOpen: {type: boolean, default: true},
-  timestamps: true,
-});
-export default mongoose.model("Restaurant", restaurant);
+export const CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
+
+const restaurantSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Name is required'],
+      trim: true,
+      minlength: [2, 'Name must be at least 2 characters'],
+    },
+    category: {
+      type: String,
+      required: [true, 'Category is required'],
+      enum: { values: CATEGORIES, message: 'Invalid category' },
+    },
+    address: { type: String, required: [true, 'Address is required'], trim: true },
+    phone: { type: String, trim: true },
+    // Set by the server from the reviews. The client cannot change it.
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    isOpen: { type: Boolean, default: true },
+  },
+  { timestamps: true },
+);
+
+export default mongoose.model('Restaurant', restaurantSchema);

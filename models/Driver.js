@@ -1,14 +1,19 @@
-// TODO: write the schema and model for Driver.
-// See Part 2 (Data models) on the assignment page.
+import mongoose from 'mongoose';
 
-import mongoose, { mongo } from "mongoose";
+export const VEHICLES = ['motorbike', 'tuktuk', 'car'];
 
-const Driver = new mongoose.Schema({
-  _id: { type: mongoose.Schema.Types.ObjectId },
-  name: { type: String, required: [true, 'Name is requied'], trim: true },
-  phone: { type: String, required: [true, 'Phone number is requied'], unique: true },
-  vechicle: {type: String, enum: ['motorbike', 'tuktuk', 'car'], requied: [true, 'vechicle is required']},
-  isAvailable: { type: Boolean, default: true },
-  timestamps: true,
-});
-export default mongoose.model('Driver', Driver)
+const driverSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: [true, 'Name is required'], trim: true },
+    phone: { type: String, required: [true, 'Phone is required'], unique: true, trim: true },
+    vehicle: {
+      type: String,
+      required: [true, 'Vehicle is required'],
+      enum: { values: VEHICLES, message: 'Invalid vehicle' },
+    },
+    isAvailable: { type: Boolean, default: true },
+  },
+  { timestamps: true },
+);
+
+export default mongoose.model('Driver', driverSchema);
