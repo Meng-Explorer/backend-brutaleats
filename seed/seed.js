@@ -1,10 +1,8 @@
-// Deletes the data in the five collections, then adds the sample data.
-// Run it from your project folder: node seed/seed.js
+// Deletes the data in the five sample collections, then adds the sample data.
 import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import mongoose from 'mongoose';
 
-// Collection names that Mongoose gives to the five models
 const collections = {
   restaurants: 'restaurants',
   menuItems: 'menuitems',
@@ -19,62 +17,31 @@ if (!process.env.MONGODB_URI) {
 }
 
 const text = await readFile(new URL('./data.json', import.meta.url), 'utf8');
-
-// Turn id and date strings into real MongoDB ids and dates
 const data = JSON.parse(text, (key, value) => {
   if (['_id', 'restaurant', 'driver', 'menuItem'].includes(key)) return new mongoose.Types.ObjectId(value);
   if (key === 'createdAt' || key === 'updatedAt') return new Date(value);
   return value;
 });
 
-await mongoose.connect(process.env.MONGODB_URI);
-const { db } = mongoose.connection;
-
-// Safety check: do not delete data in another project's database
-// Deletes the data in the five collections, then adds the sample data.
-// Run it from your project folder: node seed/seed.js
-import 'dotenv/config';
-import { readFile } from 'node:fs/promises';
-import mongoose from 'mongoose';
-
-// Collection names that Mongoose gives to the five models
-const collections = {
-  restaurants: 'restaurants',
-  menuItems: 'menuitems',
-  drivers: 'drivers',
-  orders: 'orders',
-  reviews: 'reviews',
-};
-
-if (!process.env.MONGODB_URI) {
-  console.error('MONGODB_URI is missing. Copy .env.example to .env first.');
-  process.exit(1);
+for (const key of Object.keys(collections)) {
+  if (!Array.isArray(data[key])) throw new Error(`Seed data for ${key} must be an array`);
 }
 
-const text = await readFile(new URL('./data.json', import.meta.url), 'utf8');
+try {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const { db } = mongoose.connection;
 
-// Turn id and date strings into real MongoDB ids and dates
-const data = JSON.parse(text, (key, value) => {
-  if (['_id', 'restaurant', 'driver', 'menuItem'].includes(key)) return new mongoose.Types.ObjectId(value);
-  if (key === 'createdAt' || key === 'updatedAt') return new Date(value);
-  return value;
-});
+  // Safety check: do not delete data in another project's database.
+  if (db.databaseName !== 'brutaleats') {
+    throw new Error(`Stopped. The database is "${db.databaseName}", not "brutaleats". Check MONGODB_URI.`);
+  }
 
-await mongoose.connect(process.env.MONGODB_URI);
-const { db } = mongoose.connection;
-
-// Safety check: do not delete data in another project's database
-if (db.databaseName !== 'brutaleats') {
-  console.error(`Stopped. The database is "${db.databaseName}", not "brutaleats". Check MONGODB_URI.`);
-  await mongoose.disconnect();
-  process.exit(1);
+  for (const [key, name] of Object.entries(collections)) {
+    await db.collection(name).deleteMany({});
+    if (data[key].length > 0) await db.collection(name).insertMany(data[key]);
+    console.log(`${name}: ${data[key].length} documents`);
+  }
+  console.log('Seed finished');
+} finally {
+  if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
 }
-
-for (const [key, name] of Object.entries(collections)) {
-  await db.collection(name).deleteMany({});
-  await db.collection(name).insertMany(data[key]);
-  console.log(`${name}: ${data[key].length} documents`);
-}
-
-await mongoose.disconnect();
-console.log('Seed finished');

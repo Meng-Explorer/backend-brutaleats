@@ -1,3 +1,6 @@
+import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
+
 export const USER_ROLES = ['customer', 'staff', 'admin'];
 
 const userSchema = new mongoose.Schema(
